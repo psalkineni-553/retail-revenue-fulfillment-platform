@@ -156,3 +156,39 @@ export RETAIL_ARTIFACT_DIR="$PWD/artifacts/airflow"
 The DAG test actually executes all four tasks. It does not prove the scheduler
 was running continuously. For a local UI/scheduler, run
 `.airflow-venv/bin/airflow standalone` with those variables; then enable the DAG.
+
+## Interactive Snowflake browser authentication
+
+The local CLI also supports Snowflake's built-in local-application OAuth flow.
+Use this on your own laptop for a trial run; key-pair authentication remains the
+option for unattended orchestration. Run the project resource setup first. In
+a dedicated personal trial, SYSADMIN can own the warehouse/database/schemas;
+a shared account should use the scoped RETAIL_ENGINEER role from the bootstrap.
+
+```sh
+export SNOWFLAKE_ACCOUNT=your-organization-your-account
+export SNOWFLAKE_USER=your-snowflake-username
+export SNOWFLAKE_AUTHENTICATOR=OAUTH_AUTHORIZATION_CODE
+export SNOWFLAKE_ROLE=SYSADMIN
+export SNOWFLAKE_DATABASE=RETAIL_DEV
+export SNOWFLAKE_WAREHOUSE=RETAIL_WH
+export SNOWFLAKE_DBT_THREADS=1
+retail demo --target snowflake --start 2026-01-01 --end 2026-01-31
+```
+
+Use the user name returned by `SELECT CURRENT_USER()` for OAuth. A separate
+login-name/email alias can authenticate in the browser but fail the driver's
+user-to-token binding check. Sign in with the same identity in every browser
+prompt. The SDK performs token exchange and certificate verification; this
+project does not store passwords or refresh tokens and disables the temporary
+credential cache for browser-authenticated connections.
+
+All raw batches, build metadata checks and KPI export share one SDK session in
+a CLI invocation. dbt opens its own SDK connections and may request additional
+browser sign-ins. Optional SNOWFLAKE_AUTH_REQUEST_DIR replaces automatic browser
+launches with private, short-lived authorization-URL files for a user/UI controller.
+The SDK callback removes each file when sign-in succeeds or fails. Leave that
+variable unset for an ordinary terminal run. Do not commit account-specific
+settings or the auth request directory; data/ is ignored by Git.
+
+Reference: https://docs.snowflake.com/en/user-guide/oauth-local-applications

@@ -155,15 +155,8 @@ def connect(target: str):
         return duckdb.connect(str(path))
     if target != 'snowflake':
         raise ValueError('unsupported target')
-    import snowflake.connector
-    return snowflake.connector.connect(
-        account=os.environ['SNOWFLAKE_ACCOUNT'], user=os.environ['SNOWFLAKE_USER'],
-        private_key_file=os.environ['SNOWFLAKE_PRIVATE_KEY_PATH'],
-        role=os.environ.get('SNOWFLAKE_ROLE', 'RETAIL_ENGINEER'),
-        warehouse=os.environ.get('SNOWFLAKE_WAREHOUSE', 'RETAIL_WH'),
-        database=os.environ.get('SNOWFLAKE_DATABASE', 'RETAIL_DEV'),
-        schema='RAW', paramstyle='qmark',
-    )
+    from .snowflake_auth import connection
+    return connection()
 
 
 @contextmanager
@@ -331,7 +324,10 @@ def build(target='local'):
     revision = begin_build(target)
     env = dict(os.environ, DBT_TARGET=target, RETAIL_DB_PATH=str(database_path()))
     executable = Path(sys.executable).parent / 'dbt'
-    subprocess.run([str(executable), 'build', '--project-dir', str(ROOT / 'dbt'),
+    command = [str(executable)]
+    if target == 'snowflake' and os.environ.get('SNOWFLAKE_AUTH_REQUEST_DIR'):
+        command = [sys.executable, '-m', 'retail_platform.dbt_runner']
+    subprocess.run([*command, 'build', '--project-dir', str(ROOT / 'dbt'),
                     '--profiles-dir', str(ROOT / 'dbt'),
                     '--target-path', os.environ.get('RETAIL_DBT_TARGET_DIR', str(ROOT / 'dbt/target'))],
                    env=env, check=True)

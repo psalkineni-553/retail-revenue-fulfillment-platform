@@ -2,6 +2,7 @@ import argparse
 from contextlib import nullcontext
 from pathlib import Path
 from .pipeline import ROOT, days, generate_day, ingest, build, report, local_lock
+from .snowflake_auth import snowflake_session
 
 
 def main():
@@ -21,7 +22,9 @@ def main():
     args = parser.parse_args()
     # Validate the complete date range before mutating files or loading rows.
     batch_days = list(days(args.start, args.end)) if hasattr(args, 'start') else []
-    with local_lock() if args.target == 'local' else nullcontext():
+    context = local_lock() if args.target == 'local' else (
+        nullcontext() if args.command == 'generate' else snowflake_session())
+    with context:
         if args.command in ['demo', 'generate']:
             for day in batch_days:
                 generate_day(day, args.source_dir, args.orders_per_day)
