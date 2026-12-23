@@ -1,0 +1,10 @@
+FROM apache/airflow:3.1.3-python3.12
+ENV RETAIL_PROJECT_DIR=/opt/retail
+USER root
+RUN python -m venv /opt/retail-venv
+COPY requirements-snowflake.lock /tmp/requirements-snowflake.lock
+RUN /opt/retail-venv/bin/pip install --no-cache-dir -r /tmp/requirements-snowflake.lock
+COPY pyproject.toml /opt/retail/pyproject.toml
+COPY src /opt/retail/src
+RUN /opt/retail-venv/bin/pip install --no-cache-dir --no-deps /opt/retail
+USER airflow

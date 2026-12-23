@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "retail-revenue-platform"
+version = "0.1.0"
+requires-python = ">=3.11,<3.14"
+dependencies = ["dbt-core==1.12.8", "dbt-duckdb==1.9.6", "duckdb>=1.4,<2"]
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+snowflake = ["dbt-snowflake==1.12.6"]
+[project.scripts]
+retail = "retail_platform.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

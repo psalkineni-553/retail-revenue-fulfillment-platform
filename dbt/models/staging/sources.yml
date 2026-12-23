@@ -1,0 +1,46 @@
+version: 2
+sources:
+  - name: raw
+    schema: RAW
+    tables:
+      - name: orders
+      - name: payments
+      - name: refunds
+models:
+  - name: stg_orders
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: [placed, shipped, delivered, cancelled]
+  - name: stg_payments
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+  - name: stg_refunds
+    columns:
+      - name: refund_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+  - name: fct_orders
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+  - name: daily_revenue
+    columns:
+      - name: order_date
+        tests: [unique, not_null]

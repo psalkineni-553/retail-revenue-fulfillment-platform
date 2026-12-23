@@ -1,0 +1,13 @@
+name: retail_revenue
+version: '1.0.0'
+config-version: 2
+profile: retail_revenue
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+models:
+  retail_revenue:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

@@ -1,0 +1,21 @@
+# Learning environment only: standalone starts Airflow's local services.
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+    command: standalone
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/retail/dags
+      DBT_TARGET: local
+      RETAIL_DB_PATH: /opt/retail/data/airflow.duckdb
+      RETAIL_ARTIFACT_DIR: /opt/retail/artifacts/airflow
+      RETAIL_DBT_TARGET_DIR: /opt/retail/artifacts/airflow/dbt-target
+    volumes:
+      - .:/opt/retail
+      - airflow_state:/opt/airflow
+volumes:
+  airflow_state:

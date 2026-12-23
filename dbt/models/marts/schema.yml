@@ -1,0 +1,7 @@
+version: 2
+models:
+  - name: dim_customers
+    description: One row per observed customer, derived from order history.
+    columns:
+      - name: customer_id
+        tests: [unique, not_null]
