@@ -8,7 +8,7 @@ requires-python = ">=3.11,<3.14"
 dependencies = ["dbt-core==1.12.8", "dbt-duckdb==1.9.6", "duckdb>=1.4,<2"]
 [project.optional-dependencies]
 dev = ["pytest>=8,<9"]
-snowflake = ["dbt-snowflake==1.12.6"]
+snowflake = ["dbt-snowflake==1.12.6", "snowflake-connector-python==5.3.0"]
 [project.scripts]
 retail = "retail_platform.cli:main"
 [tool.setuptools.packages.find]

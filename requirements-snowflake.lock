@@ -174,8 +174,10 @@ rpds-py==2026.9.1
     #   referencing
 six==1.17.0
     # via python-dateutil
-snowflake-connector-python==5.4.0
-    # via dbt-snowflake
+snowflake-connector-python==5.3.0
+    # via
+    #   retail-revenue-platform (pyproject.toml)
+    #   dbt-snowflake
 snowplow-tracker==1.1.1
     # via dbt-core
 sqlglot==30.41.0

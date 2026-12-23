@@ -85,7 +85,9 @@ local metadata setup, not a production Airflow deployment. Stop with
 `docker compose down`. `docker compose down --volumes` also removes Airflow
 metadata/logs but does not remove the mounted project data directory.
 
-## Snowflake
+## Snowflake with unattended key-pair authentication
+
+For key-free interactive trial runs, see the browser-authentication section below.
 
 Install `pip install '.[dev,snowflake]'`. An administrator must review and run
 scripts/snowflake_bootstrap.sql, grant the role to your user, and configure a
@@ -104,8 +106,9 @@ retail report --target snowflake
 The Snowflake loader PUTs sanitized CSVs to a temporary stage, COPYs into
 session temporary tables, then MERGEs all raw tables and the audit record in
 one explicit transaction. DDL runs before BEGIN because Snowflake DDL commits
-transactions. Snowflake SQL/profile are supplied but require live validation
-in your own account. Do not claim Snowflake experience based on local results.
+transactions. The browser-OAuth path has passed a complete live trial run,
+including all models and tests. Unattended key-pair execution from Airflow has
+not been run; configure and validate it separately for your own deployment.
 
 To use Snowflake from Airflow, add SNOWFLAKE_* environment variables, a read-only
 key-file bind mount, and DBT_TARGET=snowflake to Compose. The image includes the

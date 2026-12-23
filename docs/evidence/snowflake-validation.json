@@ -1,0 +1,43 @@
+{
+  "dataset": "Deterministic synthetic January 2026 retail history",
+  "execution": "Live Snowflake trial account; native local-application OAuth",
+  "summary": {
+    "orders": 3100,
+    "collected_cents": 70750400,
+    "refunded_cents": 2108860,
+    "net_receipts_cents": 68641540,
+    "late_deliveries": 1460,
+    "delivered_orders": 2852,
+    "late_delivery_rate": 0.5119
+  },
+  "matches_local_baseline": true,
+  "dbt": {
+    "models_passed": 6,
+    "tests_passed": 20,
+    "elapsed_seconds_including_auth": 59.176042318344116
+  },
+  "python_tests_passed": 19,
+  "features": {
+    "put_copy_merge": "31 daily batches committed",
+    "zero_copy_transient_clone": {
+      "orders": 3100,
+      "net_receipts_cents": 68641540,
+      "matches_original": true
+    },
+    "query_history": "Tagged pipeline statements inspected in the Snowflake worksheet"
+  },
+  "warehouse_at_completion": {
+    "name": "RETAIL_WH",
+    "type": "STANDARD",
+    "size": "XSMALL",
+    "generation": "1",
+    "auto_suspend_seconds": 60,
+    "state": "SUSPENDED"
+  },
+  "scope": "Interactive Snowflake validation; scheduled/backfill Airflow execution was verified separately with DuckDB in Docker. Unattended Snowflake/Airflow key-pair execution is not claimed.",
+  "versions": {
+    "dbt-core": "1.12.8",
+    "dbt-snowflake": "1.12.6",
+    "snowflake-connector-python": "5.3.0"
+  }
+}

@@ -3,7 +3,8 @@ USE DATABASE RETAIL_DEV;
 USE WAREHOUSE RETAIL_WH;
 
 -- Preserve a warehouse-native snapshot for recovery/comparison.
-CREATE OR REPLACE TABLE ANALYTICS.FCT_ORDERS_CLONE_DEMO
+-- dbt Snowflake tables are transient by default; match that type.
+CREATE OR REPLACE TRANSIENT TABLE ANALYTICS.FCT_ORDERS_CLONE_DEMO
   CLONE ANALYTICS.FCT_ORDERS;
 
 SELECT 'original' AS dataset, COUNT(*) AS orders,

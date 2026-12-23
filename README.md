@@ -9,7 +9,8 @@ and daily reporting models. It also measures cancellation and delivery delays.
 **Data is deterministic synthetic retail history, not real customer or sales
 data.** The default demo generates 3,100 orders across January 2026. It runs
 without a cloud account. A Snowflake bulk loader/profile and Airflow DAG are
-included; see the verification status below before claiming platform experience.
+included and verified. The live Snowflake run produced the same metrics as the
+local demo, with all six models and 20 checks passing.
 
 ## Architecture
 
@@ -70,9 +71,10 @@ an isolated benchmark rather than changing an existing feed's identity set.
 - Pre-commit reconciliation rejects over-refunds, unpaid orders, and paid cancellations.
 - KPI exports require a successful dbt build against the current load revision.
 - dbt lineage, reusable staging views, dimensional reporting and 20 quality tests.
-- 16 Python tests, including a hand-calculated split-payment/multiple-refund example.
+- 19 Python tests, including a hand-calculated split-payment/multiple-refund example.
 - Airflow dependencies, retries, schedules and explicit backfill instructions.
-- Snowflake PUT → COPY INTO → transactional MERGE with key-pair authentication.
+- Live-verified Snowflake PUT → COPY INTO → transactional MERGE, browser OAuth,
+  tagged queries and a zero-copy transient-table clone. Key-pair setup is also supplied.
 - CI workflow, runbook, business definitions and interview exercises.
 
 ## Reproduce a larger workload
@@ -103,6 +105,7 @@ semantics and intentionally excluded accounting concepts.
 - [Learning checkpoints](docs/learning-guide.md): changes and troubleshooting to
   perform yourself before listing the skills on your resume.
 - [Validation evidence](docs/validation.md): actual commands and observed results.
+- [Live Snowflake result](docs/evidence/snowflake-validation.json): sanitized metrics and cloud verification.
 - [Copy-ready master profile entry](docs/master-profile-entry.txt): project description and verified scope.
 - [Snowflake bootstrap](scripts/snowflake_bootstrap.sql): reviewed administrator
   setup; the default local command creates no cloud resources.
@@ -120,7 +123,9 @@ orchestrated writer. Data-quality checks run after model creation; publication
 of multiple marts is not atomic. Consumer isolation, paging alerts, secrets
 management integration and large-scale performance benchmarks are next steps.
 
-Snowflake execution needs your account and configured credentials. The source is published on GitHub; see the repository link above.
+Snowflake execution requires your own account. Interactive trial execution was
+verified using browser OAuth; unattended Snowflake/Airflow authentication has
+not been executed. The source is published on GitHub; see the link above.
 
 ## Reference documentation
 

@@ -1,6 +1,7 @@
 Retail Revenue & Fulfillment Data Platform — Personal Project
 
-Built and locally verified an ELT platform that converts synthetic retail orders,
+Built and verified an ELT platform on DuckDB and a live Snowflake trial, converting
+synthetic retail orders,
 split payments and partial refunds into tested analytics models for net receipts,
 customer activity, cancellations and delivery performance.
 
@@ -8,26 +9,32 @@ customer activity, cancellations and delivery performance.
   version-aware corrections, invalid-record quarantine and transactional upserts.
 - Added pre-commit financial reconciliation to roll back over-refunds, incomplete
   collections and collected payments on cancelled orders.
+- Loaded 31 daily source batches into Snowflake using PUT, COPY INTO and MERGE;
+  verified identical financial totals against the DuckDB baseline.
 - Developed six dbt models: three staging views, an order fact, a customer dimension
-  and a daily reporting mart; validated them with 20 data-quality checks.
+  and a daily reporting mart; all six models and 20 data-quality checks passed
+  on both DuckDB and Snowflake.
 - Built and locally executed an Apache Airflow DAG covering extraction, raw loading,
   dbt transformations/tests and KPI exports; verified a scheduled run and a
   three-day historical backfill through the container scheduler.
 - Added a report export guard that requires a successful dbt build against the
   current source-load revision and blocks exports after failed builds.
 - Validated duplicate-safe replay and reconciled source totals on a 31,000-order
-  synthetic workload; passed 16 Python tests and GitHub-hosted CI.
+  synthetic local workload; passed 19 Python tests and GitHub-hosted CI.
+- Demonstrated a Snowflake zero-copy transient-table clone and tagged query
+  history; reconciled clone rows and totals to the original order fact.
 - Supplied reproducible dependency locks, generated dbt documentation, operational
   runbooks, benchmark tooling and interview learning exercises.
 
-Technologies exercised locally: Python, SQL, DuckDB, dbt Core, Apache Airflow,
+Technologies exercised: Python, SQL, Snowflake, DuckDB, dbt Core, Apache Airflow,
 pytest, CSV/JSON, dependency locking, Docker, and GitHub Actions.
 
-Scope and status: The workload is synthetic and represents project experience.
-Airflow tasks were executed both locally and inside Docker; the container
-scheduler and web service were verified healthy. Snowflake PUT/COPY/MERGE loading, key-pair configuration and bootstrap SQL are implemented;
-live Snowflake execution is pending account credentials. The Docker image builds,
-and the complete DAG executes successfully in its container.
-Fivetran and the dbt Semantic Layer product are not implemented or claimed.
+Scope and status: The data is synthetic and represents personal project experience.
+The Snowflake pipeline was executed using browser OAuth, and all models/checks
+passed. Its warehouse was left suspended with one-minute auto-suspension.
+Airflow scheduling and three-day backfill were executed separately in Docker
+against DuckDB. Unattended Snowflake execution from Airflow using a service key
+has not been validated. Fivetran and the dbt Semantic Layer product are not
+implemented or claimed.
 
 Repository: https://github.com/psalkineni-553/retail-revenue-fulfillment-platform

@@ -6,7 +6,7 @@ dbt-duckdb 1.9.6, DuckDB 1.5.6 and Airflow 3.1.3.
 
 | Check | Observed result |
 |---|---|
-| Python pytest suite | 16 passing tests, including a real dbt build on a hand-calculated fixture |
+| Python pytest suite | 19 passing tests, including a real dbt build on a hand-calculated fixture |
 | January local demo | 3,100 order facts, 5,704 payment rows, 341 refund rows |
 | dbt build | 6 models and 20 data tests, all successful |
 | Full-month rerun | Same order count, payment/refund totals and business KPIs |
@@ -19,7 +19,8 @@ dbt-duckdb 1.9.6, DuckDB 1.5.6 and Airflow 3.1.3.
 | Airflow actual DAG execution | All four tasks successful for logical dates Jan 1, Jan 2 and Jan 3, 2026 |
 | Snowflake dbt parse | Adapter loads and project parses with placeholder connection settings |
 | Docker Compose | Image built; standalone service and full Docker DAG execution succeeded |
-| Live Snowflake execution | Not performed: account and credentials not configured |
+| Live Snowflake execution | January data loaded, 6 models + 20 checks passed; metrics match DuckDB |
+| Snowflake zero-copy clone | Transient clone verified: 3,100 rows and matching financial totals |
 | Airflow scheduler | Container services healthy; scheduled run completed successfully |
 | Actual historical backfill | January 5, 6 and 7, 2026 completed successfully through the scheduler |
 
@@ -49,10 +50,9 @@ data is removed after the check. See runbook.md for the Airflow command and
 required environment variables. Optional RETAIL_DBT_TARGET_DIR isolates dbt
 artifacts for multiple test warehouses; RETAIL_ARTIFACT_DIR isolates KPI exports.
 
-The Snowflake parse validates configuration/model parsing only; it does not
-validate authentication, SQL execution, COPY/MERGE behavior or grants in a live
-account. No Snowflake, Fivetran or production deployment experience is claimed
-from these local results.
+The initial Snowflake parse checked configuration only. A subsequent live trial
+run validated browser OAuth, PUT/COPY/MERGE, all models and tests, and a zero-copy
+clone. Fivetran and production deployment experience remain outside this project.
 
 ## Completion pass - December 22, 2026
 
@@ -62,8 +62,9 @@ from these local results.
 - Generated dbt catalog and documentation under dbt/target.
 - CI runs the assertion-based full-month validation script using locked dependencies.
   The first GitHub Actions run passed after publishing the project.
-- Snowflake account/user/key environment variables are not configured. Plugin
-  discovery found the native Snowflake plugin disabled by an administrator.
+- The native Snowflake plugin was unavailable. After trial signup, the official
+  Python SDK connected using built-in browser OAuth; no private key or password
+  was added to source.
 - Initial sandboxed Docker launches returned a misleading missing-executable error.
   Launching outside the sandbox succeeded; no reinstall was needed. The official
   Docker image built, and all four DAG tasks completed in Docker for January 4.
@@ -102,3 +103,32 @@ historical backfill runs for January 5, 6 and 7. All runs finished successfully.
 The DAG was paused after verification; Airflow remains available on localhost:8080.
 The tested Airflow 3.1.3 CLI uses --from-date and --to-date for backfill creation;
 the runbook now uses those verified flags.
+
+## Live Snowflake verification
+
+The complete January run committed 31 daily batches and produced 3,100 order
+facts, 400 observed customer dimensions, and 31 daily reporting rows. All six
+dbt models and all 20 data checks passed on Snowflake. The exported JSON metrics
+exactly match the DuckDB baseline, including 68,641,540 cents in net receipts.
+Sanitized machine-readable evidence is in evidence/snowflake-validation.json.
+
+A zero-copy clone of the order fact was created and reconciled in the saved
+retail_cloud_validation.sql Snowflake worksheet. Because dbt's Snowflake table
+materialization is transient by default, the clone must also be TRANSIENT;
+trying a permanent clone fails, and the supplied feature SQL now handles that.
+Tagged successful pipeline statements were inspected in query history.
+
+The interactive trial used SYSADMIN to own its dedicated project resources.
+The final warehouse configuration was explicitly set to Standard Gen1 X-Small,
+with one-minute auto-suspension, and its Suspended state was verified in the UI.
+The bootstrap now specifies warehouse type and generation explicitly. The
+initial pipeline executed before that final sizing conversion; no performance
+comparison between Adaptive and Standard warehouses is claimed.
+
+The source now supports one reusable SDK session across raw batches/metadata
+and reporting, plus browser handoff for dbt's own SDK connections. Nineteen
+Python tests passed locally and GitHub-hosted CI passed for the auth changes.
+Interactive OAuth was verified; unattended Snowflake execution from the Airflow
+container with a service key is a separate setup and has not been executed.
+Private account settings and transient authorization URLs remain Git-ignored;
+there are no pending authorization files after completion.
