@@ -11,22 +11,23 @@ customer activity, cancellations and delivery performance.
 - Developed six dbt models: three staging views, an order fact, a customer dimension
   and a daily reporting mart; validated them with 20 data-quality checks.
 - Built and locally executed an Apache Airflow DAG covering extraction, raw loading,
-  dbt transformations/tests and KPI exports, with retry and backfill configuration.
+  dbt transformations/tests and KPI exports; verified a scheduled run and a
+  three-day historical backfill through the container scheduler.
 - Added a report export guard that requires a successful dbt build against the
   current source-load revision and blocks exports after failed builds.
 - Validated duplicate-safe replay and reconciled source totals on a 31,000-order
-  synthetic workload; maintained 16 passing Python tests and a CI workflow.
+  synthetic workload; passed 16 Python tests and GitHub-hosted CI.
 - Supplied reproducible dependency locks, generated dbt documentation, operational
   runbooks, benchmark tooling and interview learning exercises.
 
 Technologies exercised locally: Python, SQL, DuckDB, dbt Core, Apache Airflow,
-pytest, CSV/JSON, dependency locking Docker, and GitHub Actions workflow configuration.
+pytest, CSV/JSON, dependency locking, Docker, and GitHub Actions.
 
 Scope and status: The workload is synthetic and represents project experience.
 Airflow tasks were executed both locally and inside Docker; the container
-scheduler and web service were verified healthy. Snowflake
-PUT/COPY/MERGE loading, key-pair configuration and bootstrap SQL are implemented;
-live Snowflake execution is pending account credentials. The Docker image builds and the complete DAG executes successfully in its container.
+scheduler and web service were verified healthy. Snowflake PUT/COPY/MERGE loading, key-pair configuration and bootstrap SQL are implemented;
+live Snowflake execution is pending account credentials. The Docker image builds,
+and the complete DAG executes successfully in its container.
 Fivetran and the dbt Semantic Layer product are not implemented or claimed.
 
 Repository: https://github.com/psalkineni-553/retail-revenue-fulfillment-platform

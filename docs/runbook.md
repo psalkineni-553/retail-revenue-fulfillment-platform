@@ -67,11 +67,18 @@ Open http://localhost:8080. Airflow standalone prints authentication instruction
 and generated credentials in its logs/state directory; no credentials are
 hardcoded in this repository. Enable retail_daily. The tasks use the logical
 UTC date, run sequentially, and retry twice. catchup is disabled to avoid an
-unexpected historical load when enabling the DAG. Explicit backfill:
+unexpected historical load when enabling the DAG. Enable the DAG before requesting a backfill; paused DAGs leave backfill runs queued.
+An enabled daily DAG may also execute its latest scheduled date in the isolated
+warehouse. Explicit backfill:
 
 ```sh
-docker compose exec airflow airflow backfill create --dag-id retail_daily --start-date 2026-01-01 --end-date 2026-01-03
+docker compose exec airflow airflow dags unpause retail_daily --yes
+docker compose exec airflow airflow backfill create --dag-id retail_daily --from-date 2026-01-05T06:00:00+00:00 --to-date 2026-01-07T06:00:00+00:00 --max-active-runs 1
 ```
+
+Inspect progress with `docker compose exec airflow airflow dags list-runs retail_daily --output json`.
+After all historical runs succeed, pause the demo with
+`docker compose exec airflow airflow dags pause retail_daily --yes`.
 
 This Compose setup is a single-user learning environment, using standalone's
 local metadata setup, not a production Airflow deployment. Stop with

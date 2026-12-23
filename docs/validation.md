@@ -1,6 +1,7 @@
 # Verification evidence
 
-Validated locally on December 8, 2026, with Python 3.12.16, dbt Core 1.12.8,
+Originally validated on December 8 and expanded/reverified December 22, 2026,
+with Python 3.12.16, dbt Core 1.12.8,
 dbt-duckdb 1.9.6, DuckDB 1.5.6 and Airflow 3.1.3.
 
 | Check | Observed result |
@@ -17,9 +18,10 @@ dbt-duckdb 1.9.6, DuckDB 1.5.6 and Airflow 3.1.3.
 | Invalid row / schema drift / orphan | Quarantine / fail-fast / transactional rollback verified |
 | Airflow actual DAG execution | All four tasks successful for logical dates Jan 1, Jan 2 and Jan 3, 2026 |
 | Snowflake dbt parse | Adapter loads and project parses with placeholder connection settings |
-| Docker Compose | Configuration validates; container was not launched: engine unavailable and Docker Desktop executable missing |
+| Docker Compose | Image built; standalone service and full Docker DAG execution succeeded |
 | Live Snowflake execution | Not performed: account and credentials not configured |
-| Continuously running Airflow scheduler | Not started; tests executed real tasks using `airflow dags test` |
+| Airflow scheduler | Container services healthy; scheduled run completed successfully |
+| Actual historical backfill | January 5, 6 and 7, 2026 completed successfully through the scheduler |
 
 ## January synthetic KPI snapshot
 
@@ -58,13 +60,14 @@ from these local results.
 - Re-executed the updated Airflow DAG for logical date January 3, 2026; all four
   tasks succeeded with the new financial checks and report verification guard.
 - Generated dbt catalog and documentation under dbt/target.
-- CI now runs the assertion-based full-month validation script using locked
-  dependencies. GitHub-hosted CI itself has not been run; there is no remote repo.
+- CI runs the assertion-based full-month validation script using locked dependencies.
+  The first GitHub Actions run passed after publishing the project.
 - Snowflake account/user/key environment variables are not configured. Plugin
   discovery found the native Snowflake plugin disabled by an administrator.
-- Tried launching Docker Desktop by app name and absolute app path; macOS
-  returned a missing-executable error. Repairing the installed app is external
-  to this project. The standalone non-Docker Airflow path remains verified.
+- Initial sandboxed Docker launches returned a misleading missing-executable error.
+  Launching outside the sandbox succeeded; no reinstall was needed. The official
+  Docker image built, and all four DAG tasks completed in Docker for January 4.
+  Compose now isolates its warehouse and artifacts from the host CLI demo.
 
 ## Larger isolated workload
 
@@ -79,3 +82,23 @@ These are single local observations on macOS/ARM64, include process startup and
 were not collected on an idle dedicated machine. They do not establish a
 production SLA or demonstrate an optimization speedup. Regenerate measurements
 on your own machine; the script writes artifacts/benchmark.json.
+
+## GitHub publication
+
+Repository: https://github.com/psalkineni-553/retail-revenue-fulfillment-platform
+
+First successful CI run:
+https://github.com/psalkineni-553/retail-revenue-fulfillment-platform/actions/runs/51236355247
+
+GitHub Actions installed the locked dependencies, passed all 16 Python tests,
+and completed the assertion-based full-month reconciliation/replay script.
+The GitHub connector could not write to the new repository; standard Git used
+the local credential helper successfully. No credentials were added to source.
+
+## Scheduler and backfill execution
+
+The isolated Docker deployment completed a scheduled December 22 run and three
+historical backfill runs for January 5, 6 and 7. All runs finished successfully.
+The DAG was paused after verification; Airflow remains available on localhost:8080.
+The tested Airflow 3.1.3 CLI uses --from-date and --to-date for backfill creation;
+the runbook now uses those verified flags.
